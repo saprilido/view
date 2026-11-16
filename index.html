@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html>
 <html lang="id">
 <head>
@@ -642,6 +643,8 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
 .pdf-mslide .pdf-mfit { width: 1208px; margin: 0 auto; transform-origin: top center; display: flex; flex-direction: column; gap: 12px; }
 .pdf-mslide .pdf-mfit .row2, .pdf-mslide .pdf-mfit .rowc, .pdf-mslide .pdf-mfit .row3 { display: flex !important; flex-wrap: nowrap !important; gap: 12px !important; align-items: stretch; }
 .pdf-mslide .pdf-mfit .row2 > *, .pdf-mslide .pdf-mfit .rowc > *, .pdf-mslide .pdf-mfit .row3 > * { flex: 1 1 0; min-width: 0; }
+.pdf-mslide .pdf-mfit .row2 > .card:has(.tw) { flex: 1.75 1 0; }
+.pdf-mslide .pdf-mfit .row2 > .card:has(.tw) + * { flex: 1 1 0; }
 .pdf-mslide .pdf-mfit .kpis { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; }
 .pdf-mslide .pdf-mfit .card { margin: 0; break-inside: avoid; }
 .pdf-mslide .pdf-mfit .card.kpi { min-width: 0; }
@@ -1469,6 +1472,7 @@ function resetData() { S.periods = sampleData(); S.rows = []; S.daily = []; S.is
 
 /* ---------- period inputs (calendar) + popup ---------- */
 function syncInputs() {
+  if (META) return; /* input tanggal dipakai bersama Ads: jangan timpa batas kalender data Ads */
   var c = allCoverage();
   ['B', 'A'].forEach(function (k) {
     var r = S['sel' + k];
@@ -1489,6 +1493,7 @@ function unavailable(r) {
   popup('Periode tidak tersedia', 'Periode terpilih tidak tersedia pada data source', l.length ? 'Yang tersedia: ' + l.join(' · ') + '.' : 'Belum ada data. Upload CSV atau Excel dulu.');
 }
 function onRange(k) {
+  if (META) return; /* ditangani mFromInputs */
   var s = $('#' + k + 's').value, e = $('#' + k + 'e').value;
   if (k === 'A' && !s && !e) { S.selA = null; S.ai = null; renderAll(); return; }
   if (!s || !e) return;
@@ -2059,7 +2064,7 @@ async function runAI() {
 if($('#nav')) $('#nav').addEventListener('click', function (e) { var b = e.target.closest('button[data-p],button[data-m]'); if (!b) return; if (b.dataset.m) { MPAGE = b.dataset.m; mRender(); try { history.replaceState(null, '', '#m-' + MPAGE); } catch (err) { } window.scrollTo(0, 0); } else setPage(+b.dataset.p); });
 ['Bs', 'Be'].forEach(function (id) { var el = $('#' + id); if (el) el.addEventListener('change', function () { onRange('B'); }); });
 ['As', 'Ae'].forEach(function (id) { var el = $('#' + id); if (el) el.addEventListener('change', function () { onRange('A'); }); });
-if($('#Aclr')) $('#Aclr').addEventListener('click', function () { S.selA = null; S.ai = null; renderAll(); });
+if($('#Aclr')) $('#Aclr').addEventListener('click', function () { if (META) { MR.a = null; mRender(); return; } S.selA = null; S.ai = null; renderAll(); });
 if($('#avail')) $('#avail').addEventListener('click', function (e) { var b = e.target.closest('button[data-s]'); if (b) { S.selB = { s: b.dataset.s, e: b.dataset.e }; S.ai = null; renderAll(); } });
 if($('#mOk')) $('#mOk').addEventListener('click', function () { $('#modal').hidden = true; });
 if($('#modal')) $('#modal').addEventListener('click', function (e) { if (e.target === $('#modal')) $('#modal').hidden = true; });
@@ -2218,8 +2223,24 @@ function mParse(text) {
   if (cur.length || row.length) { row.push(cur); rows.push(row); }
   var head = rows.shift().map(function (h) { return h.trim(); });
   return rows.filter(function (r) { return r.some(function (x) { return x.trim(); }); }).map(function (r) {
-    var o = {}; head.forEach(function (h, j) { o[h] = (r[j] == null ? '' : r[j]).trim(); }); return o;
+    var o = {}; head.forEach(function (h, j) { o[h] = (r[j] == null ? '' : r[j]).trim(); }); return mNormDates(o);
   });
+}
+/* tanggal dibaca dari format apa pun: 2026-11-16, 16/11/2026, 16-11-2026, 16.11.2026 (dd/mm), atau 11/16/2026 bila hari > 12 */
+function mISO(x) {
+  x = String(x || '').trim(); if (!x) return '';
+  var m = x.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  m = x.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+  if (m) { var d = +m[1], mo = +m[2]; if (mo > 12 && d <= 12) { var t = d; d = mo; mo = t; } return m[3] + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2); }
+  return '';
+}
+function mNormDates(o) {
+  var s = mISO(o['Awal pelaporan']), e = mISO(o['Akhir pelaporan']), t = mISO(o['Tanggal']);
+  if (!s && t) s = t; if (!e && t) e = t;
+  if (s) o['Awal pelaporan'] = s; if (e) o['Akhir pelaporan'] = e;
+  if (t) o['Tanggal'] = t;
+  return o;
 }
 function mKind(c) { return /Awareness/i.test(c) ? 'Awareness' : /Retarget/i.test(c) ? 'Retarget' : 'CTWA'; }
 function mPlat(c) { c = c.trim(); return /FB$/i.test(c) ? 'FB' : /IG$/i.test(c) ? 'IG' : 'Lainnya'; }
@@ -2240,7 +2261,34 @@ function mInRange(row, rg) {
   return s <= rg.e && e >= rg.s;
 }
 
+/* gabungkan baris harian (Tanggal) menjadi satu baris per iklan: belanja/hasil/tayang dijumlah, periode = min..max */
+function mMerge(rows) {
+  var map = {}, out = [];
+  rows.forEach(function (r) {
+    if (!r['Nama kampanye']) return;
+    var k = r['Nama kampanye'] + '|' + (r['Nama set iklan'] || '') + '|' + (r['Nama iklan'] || '');
+    var m = map[k];
+    if (!m) {
+      m = map[k] = {};
+      Object.keys(r).forEach(function (h) { m[h] = r[h]; });
+      m.__sp = mN(r['Jumlah yang dibelanjakan (IDR)']); m.__im = mN(r['Impresi']); m.__ju = mN(r['Jangkauan']); m.__ha = mN(r['Hasil']); m.__kl = mN(r['Klik tautan']);
+      out.push(m); return;
+    }
+    m.__sp += mN(r['Jumlah yang dibelanjakan (IDR)']); m.__im += mN(r['Impresi']); m.__ju += mN(r['Jangkauan']); m.__ha += mN(r['Hasil']); m.__kl += mN(r['Klik tautan']);
+    if ((r['Awal pelaporan'] || '') && (!m['Awal pelaporan'] || r['Awal pelaporan'] < m['Awal pelaporan'])) m['Awal pelaporan'] = r['Awal pelaporan'];
+    if ((r['Akhir pelaporan'] || '') && (!m['Akhir pelaporan'] || r['Akhir pelaporan'] > m['Akhir pelaporan'])) m['Akhir pelaporan'] = r['Akhir pelaporan'];
+  });
+  out.forEach(function (m) {
+    m['Jumlah yang dibelanjakan (IDR)'] = String(m.__sp); m['Impresi'] = String(m.__im); m['Jangkauan'] = String(m.__ju); m['Hasil'] = String(m.__ha); m['Klik tautan'] = String(m.__kl);
+    m['Frekuensi'] = m.__ju ? String((m.__im / m.__ju).toFixed(2)) : '';
+    m['CTR (rasio klik tayang tautan)'] = m.__im ? String((m.__kl / m.__im * 100).toFixed(2)) : '';
+    m['CPM (Biaya Per 1.000 Tayangan)'] = m.__im ? String((m.__sp / m.__im * 1000).toFixed(2)) : '';
+  });
+  return out;
+}
+
 function mBuild(rows) {
+  rows = mMerge(rows);
   var ads = rows.filter(function (r) { return r['Nama kampanye']; }).map(function (r) {
     var kind = mKind(r['Nama kampanye']), isAw = kind === 'Awareness';
     var a = {
@@ -2401,18 +2449,64 @@ function mQuadrant(D) {
   g += '<line x1="' + L + '" x2="' + L + '" y1="' + T + '" y2="' + (H - B) + '" style="stroke:var(--line)" /><line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" style="stroke:var(--line)" />';
   g += '<text x="' + (L + 6) + '" y="' + (T + 14) + '" style="fill:var(--c3);font-size:11px;font-weight:600">Scale up</text>';
   g += '<text x="' + (W - R - 6) + '" y="' + (T + 14) + '" text-anchor="end" style="fill:var(--bad);font-size:11px;font-weight:600">Hentikan / evaluasi</text>';
-  g += '<text x="' + X(3500) + '" y="' + (H - B + 14) + '" text-anchor="middle" style="fill:var(--muted);font-size:10px">Rp3.500</text>';
-  g += '<text x="' + X(6000) + '" y="' + (H - B + 14) + '" text-anchor="middle" style="fill:var(--muted);font-size:10px">Rp6.000</text>';
+  g += '<text x="' + (X(3500) - 3) + '" y="' + (H - B + 14) + '" text-anchor="end" style="fill:var(--muted);font-size:10px">Rp3.500</text>';
+  g += '<text x="' + (X(6000) + 3) + '" y="' + (H - B + 14) + '" text-anchor="start" style="fill:var(--muted);font-size:10px">Rp6.000</text>';
   g += '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" style="fill:var(--muted);font-size:10px">biaya per percakapan →</text>';
   g += '<text x="' + (L - 8) + '" y="' + (T + 4) + '" text-anchor="end" style="fill:var(--muted);font-size:10px">' + med + '↑</text>';
-  var top = pts.slice().sort(function (x, y) { return y.chats - x.chats; }).slice(0, 5);
+  var circ = pts.map(function (a) { return { x: X(a.cpc), y: Y(a.chats), r: Rr(a.spend) + 2, id: a }; });
+  var boxes = [];
+  var hit = function (b, c) { var dx = Math.max(b.x0 - c.x, 0, c.x - b.x1), dy = Math.max(b.y0 - c.y, 0, c.y - b.y1); return dx * dx + dy * dy < c.r * c.r; };
+  var overl = function (b) {
+    for (var i = 0; i < boxes.length; i++) if (b.x0 < boxes[i].x1 + 2 && b.x1 > boxes[i].x0 - 2 && b.y0 < boxes[i].y1 + 2 && b.y1 > boxes[i].y0 - 2) return true;
+    for (var j = 0; j < circ.length; j++) if (circ[j].id !== b.id && hit(b, circ[j])) return true;
+    return false;
+  };
+  var inside = function (b) { return b.x0 >= L - 4 && b.x1 <= W - 4 && b.y0 >= T - 2 && b.y1 <= H - B + 6; };
+  var cand = pts.slice().sort(function (x, y) { return y.spend - x.spend; });
+  var labels = [];
+  /* kotak yang sudah terpakai: judul kuadran dan label sumbu */
+  boxes.push({ x0: L + 4, y0: T, x1: L + 80, y1: T + 16, id: null }, { x0: W - R - 150, y0: T, x1: W - R, y1: T + 16, id: null });
+  boxes.push({ x0: X(3500) - 40, y0: H - B + 2, x1: X(3500) + 2, y1: H - B + 16, id: null }, { x0: X(6000) - 2, y0: H - B + 2, x1: X(6000) + 40, y1: H - B + 16, id: null });
+  boxes.push({ x0: W / 2 - 90, y0: H - 16, x1: W / 2 + 90, y1: H - 2, id: null });
+  /* label: maks 2 baris, dibungkus per kata; font kecil (9px) */
+  var wrap2 = function (name, n) {
+    var words = String(name).split(/\s+/), lines = [''];
+    words.forEach(function (wd) {
+      var cur = lines[lines.length - 1];
+      if ((cur + ' ' + wd).trim().length <= n) lines[lines.length - 1] = (cur + ' ' + wd).trim();
+      else if (lines.length < 2) lines.push(wd);
+      else lines[1] = (lines[1] + ' ' + wd);
+    });
+    if (lines.length === 2 && lines[1].length > n) lines[1] = lines[1].slice(0, n - 1) + '…';
+    if (lines[0].length > n) lines[0] = lines[0].slice(0, n - 1) + '…';
+    return lines;
+  };
+  var LH = 10, CW = 4.9;
+  cand.forEach(function (a) {
+    var cx = X(a.cpc), cy = Y(a.chats), r = Rr(a.spend), placed = false;
+    [26, 18].forEach(function (n) {
+      if (placed) return;
+      var lines = wrap2(a.name, n);
+      var w = Math.max.apply(null, lines.map(function (l) { return l.length; })) * CW, h = lines.length * LH;
+      var opts = [
+        { x0: cx + r + 3, y0: cy - h / 2 },
+        { x0: cx - r - 3 - w, y0: cy - h / 2 },
+        { x0: cx - w / 2, y0: cy - r - 4 - h },
+        { x0: cx - w / 2, y0: cy + r + 3 }
+      ];
+      for (var k = 0; k < opts.length && !placed; k++) {
+        var o = opts[k], bx = { x0: o.x0, y0: o.y0, x1: o.x0 + w, y1: o.y0 + h, id: a };
+        if (!inside(bx) || overl(bx)) continue;
+        boxes.push(bx); labels.push({ lines: lines, x: o.x0, y: o.y0 + 8 }); placed = true;
+      }
+    });
+  });
   pts.forEach(function (a) {
     var c = a.cpc <= 3500 ? 'var(--c3)' : a.cpc >= 6000 ? 'var(--bad)' : 'var(--c4)';
     g += '<circle cx="' + X(a.cpc) + '" cy="' + Y(a.chats) + '" r="' + Rr(a.spend) + '" style="fill:' + c + ';fill-opacity:.55;stroke:#fff"><title>' + esc(a.name) + ': ' + full(a.chats) + ' chat · ' + mRp(a.cpc) + ' per chat · ' + mRb(a.spend) + '</title></circle>';
   });
-  top.forEach(function (a) {
-    var lbl = a.name.length > 24 ? a.name.slice(0, 23) + '…' : a.name;
-    g += '<text x="' + (X(a.cpc) + Rr(a.spend) + 3) + '" y="' + (Y(a.chats) + 4) + '" style="fill:var(--ink);font-size:10px">' + esc(lbl) + '</text>';
+  labels.forEach(function (l) {
+    g += '<text x="' + l.x.toFixed(1) + '" y="' + l.y.toFixed(1) + '" style="fill:var(--ink);font-size:9px;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round">' + l.lines.map(function (t, i) { return '<tspan x="' + l.x.toFixed(1) + '" dy="' + (i ? LH : 0) + '">' + esc(t) + '</tspan>'; }).join('') + '</text>';
   });
   return '<div class="card mcard"><h3>Kuadran keputusan</h3><p class="sub">Kanan-atas dan kiri-bawah jadi bahan keputusan. Ukuran bubble: belanja. Garis putus-putus: ambang Rp3.500 dan Rp6.000. <span class="qhint">Klik grafik untuk perbesar.</span></p>' +
     '<div class="qzoom" role="button" tabindex="0" aria-label="Perbesar kuadran keputusan"><svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Kuadran biaya per percakapan dan jumlah percakapan per iklan">' + g + '</svg></div></div>';
@@ -2439,7 +2533,8 @@ function mVRingkasan() {
   var lv = [['campaign', 'Campaign'], ['adset', 'Ad set'], ['ad', 'Ad']];
   var seg = '<div class="seg" style="margin-bottom:12px">' + lv.map(function (x) { return '<button type="button" data-lvl="' + x[0] + '" role="tab" aria-selected="' + (MLVL === x[0]) + '" class="' + (MLVL === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
   var rows = mGroups(D, MLVL).map(function (g) {
-    return '<tr><td>' + esc(g.name) + '</td><td>' + mRb(g.spend) + '</td><td>' + full(g.chats) + '</td><td>' + (g.cpc ? mRp(g.cpc) : '–') + '</td><td>' + mBadge(g.verdict, mWhy(g.cpc, g.impr ? g.clicks / g.impr * 100 : 0, MV)) + '</td></tr>';
+    var cpcG = g.clicks ? g.spend / g.clicks : null, cpmG = g.impr ? g.spend / g.impr * 1000 : null;
+    return '<tr><td>' + esc(g.name) + '</td><td>' + mRb(g.spend) + '</td><td>' + full(g.chats) + '</td><td>' + (cpcG ? mRp(cpcG) : '–') + '</td><td>' + (cpmG ? mRp(cpmG) : '–') + '</td><td>' + mBadge(g.verdict, mWhy(g.cpc, g.impr ? g.clicks / g.impr * 100 : 0, MV)) + '</td></tr>';
   });
   var top = mGroups(D, 'campaign')[0];
   var findings = [
@@ -2449,7 +2544,7 @@ function mVRingkasan() {
     A ? 'Dibanding pembanding, belanja ' + (D.T.spend >= A.T.spend ? 'naik ' : 'turun ') + mPc(Math.abs(mDelta(D.T.spend, A.T.spend) ? mDelta(D.T.spend, A.T.spend).v : 0)) + '.' : 'Pilih periode pembanding di kalender untuk melihat perubahan.'
   ].map(esc);
   return kp +
-    '<div class="card"><h3>Ringkasan per ' + lv.filter(function (x) { return x[0] === MLVL; })[0][1] + '</h3><p class="sub">Belanja, percakapan, dan status. Urut dari belanja terbesar.</p>' + seg + mTable(['Nama', 'Belanja', 'Chat', 'Biaya/chat', 'Status'], rows) + '</div>' +
+    '<div class="card"><h3>Ringkasan per ' + lv.filter(function (x) { return x[0] === MLVL; })[0][1] + '</h3><p class="sub">Belanja, percakapan, CPC, CPM, dan status. Urut dari belanja terbesar.</p>' + seg + mTable(['Nama', 'Belanja', 'Chat', 'CPC', 'CPM', 'Status'], rows) + '</div>' +
     '<div class="row2 mpair"><div class="card mcard"><h3>Porsi belanja per tujuan</h3><p class="sub">Awareness, percakapan WhatsApp, dan retarget.</p><div class="mfill">' + donut(parts, mJt(D.T.spend), 'total belanja', mJt) + '</div></div>' +
     '<div class="card mcard"><h3>Belanja per platform</h3><p class="sub">Facebook dan Instagram di tiap tujuan.</p><div class="mfill">' + columns(groups, [{ name: 'Facebook', color: M_C.fb }, { name: 'Instagram', color: M_C.ig }, { name: 'Lainnya', color: M_C.lain }], mBarLbl(groups)) + '</div></div></div>' +
     findingsCard(findings, 'Findings') +
@@ -2529,6 +2624,9 @@ function mSetData(rows, names) {
     if (!iso(s) || !iso(e)) return;
     var key = s + '|' + e; if (!seen[key]) { seen[key] = 1; windows.push({ s: s, e: e }); }
   });
+  /* ringkas: satu periode per bulan, dari tanggal awal sampai tanggal akhir di CSV (mis. 15–31 Okt, 1–16 Nov) */
+  var byMon = {}; windows.forEach(function (w) { var k = w.s.slice(0, 7); if (!byMon[k]) byMon[k] = { s: w.s, e: w.e }; else { if (w.s < byMon[k].s) byMon[k].s = w.s; if (w.e > byMon[k].e) byMon[k].e = w.e; } });
+  windows = Object.keys(byMon).map(function (k) { return byMon[k]; });
   windows.sort(function (a, b) { return b.s < a.s ? -1 : b.s > a.s ? 1 : 0; });
   var minS = windows.length ? windows.map(function (w) { return w.s; }).sort()[0] : '';
   var maxE = windows.length ? windows.map(function (w) { return w.e; }).sort().slice(-1)[0] : '';
@@ -2536,7 +2634,7 @@ function mSetData(rows, names) {
   MR = { b: minS && maxE ? { s: minS, e: maxE } : null, a: null };
 }
 function mUpload(files) {
-  var keep = MD && MD.name !== 'Data contoh';
+  var keep = false; /* file baru menggantikan data sebelumnya (hindari data ganda); pilih beberapa file sekaligus untuk digabung */
   var prev = keep ? MD.rows : [], names = keep ? MD.names.slice() : [];
   var list = [].slice.call(files), pending = list.length, msgs = [];
   var done = function () {
@@ -2563,7 +2661,8 @@ function mResetData() { mSetData(mParse(M_SAMPLE), ['Data contoh']); MNOTE = 'Ke
 
 function mSyncFilters() {
   if (!MD) return;
-  var set = function (id, v) { var el = $('#' + id); if (el) { el.value = v || ''; if (MD.minS) el.min = MD.minS; if (MD.maxE) el.max = MD.maxE; } };
+  /* tanpa batas min/max: semua tanggal bisa dipilih (tanggal di luar data akan kosong, bukan abu-abu) */
+  var set = function (id, v) { var el = $('#' + id); if (el) { el.value = v || ''; el.removeAttribute('min'); el.removeAttribute('max'); } };
   set('Bs', MR.b && MR.b.s); set('Be', MR.b && MR.b.e); set('As', MR.a && MR.a.s); set('Ae', MR.a && MR.a.e);
   $('#avail').innerHTML = MD.windows.length ? '<span>Periode di data:</span>' + MD.windows.map(function (w) { return '<button type="button" class="cb" data-s="' + w.s + '" data-e="' + w.e + '" title="Pakai sebagai periode aktif">' + esc(mRangeLabel(w)) + '</button>'; }).join('') : '';
 }
@@ -2592,6 +2691,7 @@ function mRender() {
 /* ---------- pindah mode ---------- */
 function mSetMode(m) {
   META = m === 'meta';
+  if (!META) try { syncInputs(); } catch (e) { }
   document.querySelectorAll('#modeSeg button').forEach(function (b) { var on = b.dataset.mode === m; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.classList.toggle('on', on); });
   $('#sosUp').hidden = META;
   $('#metaUp').hidden = !META;
@@ -2750,3 +2850,5 @@ if ((location.hash || '').indexOf('#m-') === 0) { MPAGE = location.hash.slice(3)
 </script>
 </body>
 </html>
+
+</body></html>
