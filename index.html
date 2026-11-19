@@ -700,13 +700,33 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
 #metaView .rowc.mpair .dl { display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--ink-2); min-width: 150px; }
 #metaView .rowc.mpair .dl > div { display: flex; align-items: center; gap: 6px; }
 #metaView .rowc.mpair .dl > div b { margin-left: auto; padding-left: 12px; }
+/* kartu terpisah: mode analytic di atas, menu & kontrol di bawah */
+.side { background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.side .side-card { background: var(--surface); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: var(--glass-border); box-shadow: 0 4px 12px rgba(40,44,90,.08), inset 0 1px 0 rgba(255,255,255,.9); border-radius: 24px; padding: 16px 14px; }
+:root[data-theme="dark"] .side .side-card, :root:not([data-theme="light"]) .side .side-card { box-shadow: 0 4px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.08); }
+.side .side-card .mods { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.side .side-card-main { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.side .side-card-main .side-foot { margin-top: auto; }
+@media (max-width: 760px) { .side .side-card-main { flex: none; } }
+.rm { text-align: left; max-width: 560px; max-height: 86vh; overflow-y: auto; background: #ffffff; color: #1b1b24; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.rm > * { flex-shrink: 0; }
+.rm p, .rm li { color: #3a3a48; }
+:root[data-theme="dark"] .rm { background: #1e1f2c; color: #e6e8f0; }
+:root[data-theme="dark"] .rm p, :root[data-theme="dark"] .rm li { color: #c8cad6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rm { background: #1e1f2c; color: #e6e8f0; } :root:not([data-theme="light"]) .rm p, :root:not([data-theme="light"]) .rm li { color: #c8cad6; } }
+.rm h4 { margin: 16px 0 6px; font-size: 14px; }
+.rm ol, .rm ul { margin: 0 0 8px; padding-left: 20px; font-size: 13px; line-height: 1.6; }
+.rm .btn { margin-top: 12px; }
 </style>
 
 <header class="site-head"><div class="vbrand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#1b1b24"/><path d="M8 20C12 13.5 28 13.5 32 20C28 26.5 12 26.5 8 20Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="20" r="3.6" fill="none" stroke="#fff" stroke-width="2"/></svg><div><b>view</b><small>Digital Marketing Analytic &amp; Insight</small></div></div></header>
 <div class="app">
   <aside class="side">
     
+    <div class="side-card side-card-top">
     <div class="mods" id="modeSeg" role="tablist" aria-label="Pilih analytic"><button type="button" role="tab" data-mode="sosmed" aria-selected="true" class="mod on"><span class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><span><b>Sosmed Insight</b><small>Konten organik</small></span></button><button type="button" role="tab" data-mode="meta" aria-selected="false" class="mod"><span class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span><b>Ads Analytic</b><small>Iklan Meta</small></span></button></div>
+    </div>
+    <div class="side-card side-card-main">
     <div class="side-up" id="metaUp" hidden style="border-bottom:1px solid var(--line); padding:16px 0; margin-bottom:12px;">
       <div class="drop" style="padding:16px 12px; font-size:12px; margin-bottom:10px;">
         <b style="font-size:13px">Upload Data / Screenshot</b><small style="font-size:10.5px; margin:2px 0 0">Bisa pilih banyak file sekaligus (CSV, XLSX, gambar, PDF)</small>
@@ -742,12 +762,14 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
       <button data-p="5"><span class="n">5</span>Rekomendasi</button>
     </nav>
     <div class="side-foot">
+      <button class="btn" id="readmeBtn" type="button" style="justify-content:center;">Read me</button>
       <button class="btn primary" id="pdfBtn" type="button" aria-label="Download Laporan PDF" style="justify-content: center;">
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> 
         Download PDF
       </button>
       <button class="btn" id="themeBtn" style="justify-content:center;" type="button" aria-label="Ganti tema terang atau gelap">Dark / Light</button>
     <div class="side-footer" style="font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.5;">Made by <a href="https://apink.web.id" target="_blank" rel="noopener" style="color:var(--ink-2); font-weight:700; text-decoration:none;">apink.web.id</a> with Claude<br>&copy; copyright 2026 &nbsp;|&nbsp; versi 1.1</div>
+    </div>
     </div>
   </aside>
 
@@ -2883,6 +2905,35 @@ if ((location.hash || '').indexOf('#m-') === 0) { MPAGE = location.hash.slice(3)
   document.addEventListener('keydown', function (e) { var z = e.target.closest && e.target.closest('.qzoom'); if (z && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openZoom(z); } });
 })();
 </script>
+<div class="modal" id="readme" hidden><div class="mbox rm" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+<h3 id="rmTitle">Cara pakai view</h3>
+<p class="note">Ada dua analytic. Pilih sesuai data yang ingin kamu baca, lalu unggah file CSV-nya di sidebar.</p>
+<h4>1. Sosmed Insight (konten organik Instagram)</h4>
+<ol>
+<li>Buka Facebook bisnis (Meta Business Suite) yang sudah terhubung ke akun Instagram ymd.idn.</li>
+<li>Masuk ke menu Insights, pilih akun Instagram, lalu tentukan periode yang ingin dianalisis.</li>
+<li>Unduh data insight dalam format CSV.</li>
+<li>Di view, pilih Sosmed Insight, klik Pilih File di sidebar, lalu unggah CSV tersebut.</li>
+<li>Atur periode aktif dan periode pembanding. Ringkasan, Findings, dan rekomendasi akan ikut berubah.</li>
+</ol>
+<h4>2. Ads Analytic (iklan Meta)</h4>
+<ol>
+<li>Buka Meta Ads Manager.</li>
+<li>Pilih menu Pelaporan Iklan.</li>
+<li>Pilih laporan Kinerja Keseluruhan.</li>
+<li>Atur rentang tanggal sesuai periode yang ingin dianalisis. Tambahkan breakdown Platform agar pembagian Facebook dan Instagram terbaca.</li>
+<li>Klik Ekspor, lalu pilih format CSV.</li>
+<li>Di view, pilih Ads Analytic, klik Pilih File, dan unggah CSV tersebut.</li>
+</ol>
+<h4>Catatan</h4>
+<ul>
+<li>Kamu bisa memilih banyak file sekaligus untuk digabung.</li>
+<li>Mengunggah file baru akan mengganti data yang sudah dimuat.</li>
+<li>Tanggal dibaca otomatis dari kolom Tanggal atau Awal dan Akhir pelaporan.</li>
+</ul>
+<button class="btn primary" id="rmOk" type="button">Mengerti</button>
+</div></div>
+<script>(function(){var r=document.getElementById("readme");if(!r)return;var b=document.getElementById("readmeBtn");if(b)b.addEventListener("click",function(){r.hidden=false;r.querySelector(".rm").scrollTop=0;document.getElementById("rmOk").focus({preventScroll:true});});document.getElementById("rmOk").addEventListener("click",function(){r.hidden=true;});r.addEventListener("click",function(e){if(e.target===r)r.hidden=true;});document.addEventListener("keydown",function(e){if(e.key==="Escape")r.hidden=true;});})();</script>
 </body>
 </html>
 
