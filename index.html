@@ -733,7 +733,7 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
 @media (min-width: 901px) { html { zoom: 0.8; } .side { height: auto !important; max-height: none !important; overflow: visible !important; top: 12px; } }
 </style>
 
-<header class="site-head"><div class="vbrand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#1b1b24"/><path d="M8 20C12 13.5 28 13.5 32 20C28 26.5 12 26.5 8 20Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="20" r="3.6" fill="none" stroke="#fff" stroke-width="2"/></svg><div><b>view</b><small>Digital Marketing Analytic &amp; Insight</small></div></div></header>
+<header class="site-head"><div class="vbrand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#1b1b24"/><path d="M8 20C12 13.5 28 13.5 32 20C28 26.5 12 26.5 8 20Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="20" r="3.6" fill="none" stroke="#fff" stroke-width="2"/></svg><div><b>view</b><small>Digital Marketing Analytic</small></div></div></header>
 <div class="app">
   <aside class="side">
     
@@ -743,7 +743,7 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
     <div class="side-card side-card-main">
     <div class="side-up" id="metaUp" hidden style="border-bottom:1px solid var(--line); padding:16px 0; margin-bottom:12px;">
       <div class="drop" style="padding:16px 12px; font-size:12px; margin-bottom:10px;">
-        <b style="font-size:13px">Upload Data / Screenshot</b><small style="font-size:10.5px; margin:2px 0 0">Bisa pilih banyak file sekaligus (CSV, XLSX, gambar, PDF)</small>
+        <b style="font-size:13px">Upload Data</b><small style="font-size:10.5px; margin:2px 0 0">Bisa pilih banyak file sekaligus (CSV, XLSX, gambar, PDF)</small>
         <div style="margin-top:8px"><label class="btn primary" for="mFile" style="cursor:pointer; width:100%; justify-content:center; font-size:12px; padding:6px">Pilih File</label><input id="mFile" type="file" accept=".csv,text/csv" multiple hidden></div>
         <button class="btn" id="mReset" type="button" hidden style="width:100%; justify-content:center; font-size:11px; padding:4px; margin-top:8px; border:1px dashed var(--line)">Kembali ke data contoh</button>
       </div>
@@ -751,7 +751,7 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
     </div>
     <div class="side-up" id="sosUp" style="border-bottom:1px solid var(--line); padding:16px 0; margin-bottom:12px;">
       <div class="drop" id="drop" style="padding:16px 12px; font-size:12px; margin-bottom:10px;">
-        <b style="font-size:13px">Upload Data / Screenshot</b><small style="font-size:10.5px; margin:2px 0 0">Bisa pilih banyak file sekaligus (CSV, XLSX, gambar, PDF)</small>
+        <b style="font-size:13px">Upload Data</b><small style="font-size:10.5px; margin:2px 0 0">Bisa pilih banyak file sekaligus (CSV, XLSX, gambar, PDF)</small>
         <div class="pick" style="margin-top:8px"><label class="btn primary" for="fileIn" style="cursor:pointer; width:100%; justify-content:center; font-size:12px; padding:6px">Pilih File</label><input id="fileIn" type="file" accept=".csv,.tsv,.txt,.xlsx,.pdf,image/*" multiple hidden></div>
       </div>
       
@@ -2030,7 +2030,7 @@ var AI_PROMPT = 'Kamu membaca laporan insight media sosial (Instagram/TikTok) da
 async function aiExtract(media, names, prefix) {
   prefix = prefix || ''; var prov = provider();
   if (prov === 'claude' && S.sample && S.sample.limits) { try { var lm = await S.sample.limits(); S.imgLimits = lm && lm.images ? lm.images : null; } catch (e) { S.imgLimits = null; } }
-  if (prov === 'claude' && !S.imgLimits) { setStatus(prefix + 'Tampilan claude.ai ini belum bisa membaca gambar atau PDF, dan Gemini tidak bisa dipanggil dari halaman claude.ai. Untuk membaca screenshot, buka file mandiri socmed-insight-standalone.html di browser lalu isi API key Gemini. CSV dan Excel tetap bisa diunggah di sini.', 'err'); return; }
+  if (prov === 'claude' && !S.imgLimits) { setStatus(prefix + 'Tampilan ini belum bisa membaca gambar atau PDF. Untuk membaca screenshot, buka file mandiri socmed-insight-standalone.html di browser lalu isi API key Gemini. CSV dan Excel tetap bisa diunggah di sini.', 'err'); return; }
   if (!prov) { setStatus(prefix + 'Pembacaan gambar dan PDF belum tersedia di sini. Unggah CSV atau Excel.', 'err'); return; }
   if (prov === 'gemini' && !gemKey()) { setStatus(prefix + 'Untuk membaca gambar dan PDF, isi API key Gemini di bawah. CSV dan Excel tidak butuh key.', 'err'); var gb = $('#gemBox'); if (gb) { gb.hidden = false; syncGem(); $('#gKey').focus(); } return; }
   if (prov === 'gemini' && media.length > 12) media = media.slice(0, 12);
