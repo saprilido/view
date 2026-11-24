@@ -729,6 +729,8 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
 .rm h4 { margin: 16px 0 6px; font-size: 14px; }
 .rm ol, .rm ul { margin: 0 0 8px; padding-left: 20px; font-size: 13px; line-height: 1.6; }
 .rm .btn { margin-top: 12px; }
+/* desktop: tampilan dikunci 80% agar sidebar dan kartu tidak rusak di zoom 100% browser */
+@media (min-width: 901px) { html { zoom: 0.8; } .side { height: auto !important; max-height: none !important; overflow: visible !important; top: 12px; } }
 </style>
 
 <header class="site-head"><div class="vbrand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#1b1b24"/><path d="M8 20C12 13.5 28 13.5 32 20C28 26.5 12 26.5 8 20Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="20" r="3.6" fill="none" stroke="#fff" stroke-width="2"/></svg><div><b>view</b><small>Digital Marketing Analytic &amp; Insight</small></div></div></header>
@@ -780,7 +782,7 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
         Download PDF
       </button>
       <button class="btn" id="themeBtn" style="justify-content:center;" type="button" aria-label="Ganti tema terang atau gelap">Dark / Light</button>
-    <div class="side-footer" style="font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.5;">Made by <a href="https://apink.web.id" target="_blank" rel="noopener" style="color:var(--ink-2); font-weight:700; text-decoration:none;">apink.web.id</a> with Claude<br>&copy; copyright 2026 &nbsp;|&nbsp; versi 1.1</div>
+    <div class="side-footer" style="font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.5;">Made by <a href="https://apink.web.id" target="_blank" rel="noopener" style="color:var(--ink-2); font-weight:700; text-decoration:none;">apink.web.id</a><br>&copy; copyright 2026 &nbsp;|&nbsp; versi 1.1</div>
     </div>
     </div>
   </aside>
@@ -811,7 +813,7 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
     <div id="p5" class="page" hidden></div>
     <div id="metaView" class="page" hidden></div>
 
-    <footer class="foot m-foot">Made by <a href="https://apink.web.id/" target="_blank" rel="noopener">apink.web.id</a> with Claude &nbsp;|&nbsp; © copyright 2026 &nbsp;|&nbsp; versi 1.1</footer>
+    <footer class="foot m-foot">Made by <a href="https://apink.web.id/" target="_blank" rel="noopener">apink.web.id</a> &nbsp;|&nbsp; © copyright 2026 &nbsp;|&nbsp; versi 1.1</footer>
 
     
   </main>
@@ -2168,7 +2170,7 @@ if($('#pdfConfirm')) $('#pdfConfirm').addEventListener('click', async function (
     cover.innerHTML = '<div style="position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center;"><h1 style="font-size:38px; font-weight:800; -webkit-text-stroke:0.6px #c2185b; color:#c2185b; margin:0 0 20px;">' + esc(title) + '</h1>' +
                       '<h3 style="font-size:18px; color:#15161d; margin:0;">Disusun oleh: ' + esc(author) + '</h3>' +
                       '<p style="font-size:14px; color:#747889; margin-top:10px;">' + dateStr + '</p></div>' +
-                      '<div style="margin-top:auto; font-size:12px; color:#747889; line-height:1.4;">Insight ini dibuat dengan tool: "Socmed Insight"<br>Made by apink.web.id with Claude &nbsp;|&nbsp; &copy; copyright 2026 &nbsp;|&nbsp; ver. 1</div>';
+                      '<div style="margin-top:auto; font-size:12px; color:#747889; line-height:1.4;">Insight ini dibuat dengan tool: "Socmed Insight"<br>Made by apink.web.id &nbsp;|&nbsp; &copy; copyright 2026 &nbsp;|&nbsp; ver. 1</div>';
     stage.appendChild(cover);
 
     /* hal. 1–8: setiap halaman PDF = satu slide 16:9, isi diambil dari bagian dashboard yang sama */
@@ -2794,7 +2796,7 @@ async function mExport() {
     stage = document.createElement('div'); stage.id = 'pdfStage'; app.appendChild(stage);
     var cover = document.createElement('div'); cover.className = 'pdf-slide'; cover.style.cssText = 'align-items:center;justify-content:center;text-align:center;';
     cover.innerHTML = '<div style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px"><h1 style="font-size:38px;font-weight:800;margin:0;color:#c2185b">' + esc(title) + '</h1><h3 style="font-size:18px;color:#15161d;margin:0">Disusun oleh: ' + esc(author) + '</h3><p style="font-size:14px;color:#747889;margin:0">' + dateStr + ' · ' + esc(mRangeLabel(MR.b)) + '</p></div>' +
-      '<div style="margin-top:auto;font-size:12px;color:#747889;line-height:1.4">Insight ini dibuat dengan tool: "Ads Analytic"<br>Made by apink.web.id with Claude &nbsp;|&nbsp; &copy; copyright 2026 &nbsp;|&nbsp; versi 1.1</div>';
+      '<div style="margin-top:auto;font-size:12px;color:#747889;line-height:1.4">Insight ini dibuat dengan tool: "Ads Analytic"<br>Made by apink.web.id &nbsp;|&nbsp; &copy; copyright 2026 &nbsp;|&nbsp; versi 1.1</div>';
     stage.appendChild(cover);
     /* tiap halaman = satu slide 16:9; blok isi dipak ke slide sampai penuh, sisanya lanjut ke slide berikutnya */
     var newSlide = function (title, sub) {
