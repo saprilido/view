@@ -692,7 +692,7 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
 #status:has(.csvchip) { padding: 6px 10px; }
 #status:has(.csvchip) > span { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .csvchip { flex: 0 1 auto; min-width: 0; }
-.side-up.has-data .drop b { white-space: nowrap; }
+.side-up.has-data .drop b { white-space: normal; line-height: 1.25; }
 /* Donut sejajar: legenda di samping donat, kartu tidak memanjang */
 #metaView .rowc.mpair .donut-wrap { flex-direction: row !important; flex-wrap: nowrap; flex: none !important; height: auto !important; align-self: center; gap: 28px !important; }
 #metaView .rowc.mpair .mcard { justify-content: center; }
@@ -705,7 +705,12 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
 .side .side-card { background: var(--surface); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: var(--glass-border); box-shadow: 0 4px 12px rgba(40,44,90,.08), inset 0 1px 0 rgba(255,255,255,.9); border-radius: 24px; padding: 16px 14px; }
 :root[data-theme="dark"] .side .side-card, :root:not([data-theme="light"]) .side .side-card { box-shadow: 0 4px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.08); }
 .side .side-card .mods { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
-.side .side-card-main { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.side .side-card-main { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; min-height: auto; height: auto; padding: 12px 14px 12px; }
+.side .side-card-main .side-foot { gap: 6px; }
+.side .side-card-main .side-footer { margin-top: 4px !important; line-height: 1.35 !important; }
+.side .side-card-main .side-foot .btn { min-height: 0; }
+.side .side-card-main .side-up.has-data { margin-bottom: 0; padding-bottom: 0; }
+.side .side-card-main .side-foot .btn { padding-top: 8px; padding-bottom: 8px; }
 .side .side-card-main .side-foot { margin-top: auto; }
 @media (max-width: 760px) { .side .side-card-main { flex: none; } }
 .rm { text-align: left; max-width: 560px; max-height: 86vh; overflow-y: auto; background: #ffffff; color: #1b1b24; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
@@ -2414,14 +2419,15 @@ function mRecs(D) {
 }
 
 /* ---------- komponen kecil ---------- */
-function mDelta(a, b) {
+/* low = true untuk metrik biaya (turun itu baik) */
+function mDelta(a, b, low) {
   if (!isFinite(a) || !isFinite(b) || !b) return null;
   var v = (a - b) / b * 100;
-  return { v: v, txt: mPc(Math.abs(v)) + ' vs pembanding' };
+  return { v: v, good: low ? v < 0 : v > 0, txt: mPc(Math.abs(v)) + ' vs pembanding' };
 }
 function mChip(d) {
   if (!d) return '';
-  var st = d.v > 0 ? 'background:var(--good-bg);color:var(--good)' : d.v < 0 ? 'background:var(--bad-bg);color:var(--bad)' : 'background:var(--flat-bg);color:var(--ink-2)';
+  var st = d.v === 0 ? 'background:var(--flat-bg);color:var(--ink-2)' : d.good ? 'background:var(--good-bg);color:var(--good)' : 'background:var(--bad-bg);color:var(--bad)';
   return '<span class="badge" style="' + st + '">' + (d.v > 0 ? '▲ ' : d.v < 0 ? '▼ ' : '') + esc(d.txt) + '</span>';
 }
 function mKpi(l, v, n, d) { return '<div class="card kpi"><span class="lbl">' + esc(l) + '</span><span class="val">' + v + '</span><span>' + mChip(d) + '</span><span class="note">' + esc(n) + '</span></div>'; }
@@ -2570,10 +2576,10 @@ function mVRingkasan() {
   var D = MV, A = MA, k = D.kinds, chatSpend = k.CTWA.spend + k.Retarget.spend, chats = k.CTWA.chats + k.Retarget.chats, tot = D.T.spend || 1;
   var pChats = A ? A.kinds.CTWA.chats + A.kinds.Retarget.chats : 0;
   var kp = '<div class="kpis">' +
-    mKpi('Total belanja', mJt(D.T.spend), 'Awareness ' + mJt(k.Awareness.spend) + ' · Chat ' + mJt(chatSpend), A ? mDelta(D.T.spend, A.T.spend) : null) +
+    mKpi('Total belanja', mJt(D.T.spend), 'Awareness ' + mJt(k.Awareness.spend) + ' · Chat ' + mJt(chatSpend), A ? mDelta(D.T.spend, A.T.spend, true) : null) +
     mKpi('Percakapan WA', full(chats), 'dari CTWA dan retarget', A ? mDelta(chats, pChats) : null) +
-    mKpi('Biaya / percakapan', mRp(D.cpcAll), 'rata-rata semua tujuan chat', A ? mDelta(D.cpcAll, A.cpcAll) : null) +
-    mKpi('CPM awareness', mRp(D.cpmAw), 'biaya per 1.000 tayangan', A ? mDelta(D.cpmAw, A.cpmAw) : null) + '</div>';
+    mKpi('Biaya / percakapan', mRp(D.cpcAll), 'rata-rata semua tujuan chat', A ? mDelta(D.cpcAll, A.cpcAll, true) : null) +
+    mKpi('CPM awareness', mRp(D.cpmAw), 'biaya per 1.000 tayangan', A ? mDelta(D.cpmAw, A.cpmAw, true) : null) + '</div>';
   if (A) kp += '<div class="kpis">' +
     mKpiCmp('Belanja pembanding', mJt(A.T.spend), mRangeLabel(MR.a)) +
     mKpiCmp('Percakapan pembanding', full(pChats), mRangeLabel(MR.a)) +
