@@ -688,7 +688,8 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
 .csvrepl { font-size: 11px; font-weight: 700; color: var(--accent); margin-left: 4px; }
 .side-up.has-data .drop { padding: 10px 12px !important; }
 .side-up.has-data .drop b { font-size: 12px !important; margin-bottom: 0; }
-.side-up.has-data .drop small, .side-up.has-data .drop .pick { display: none !important; }
+.side-up.has-data .drop small { display: none !important; }
+.side-up .drop { cursor: pointer; }
 #status:has(.csvchip) { padding: 6px 10px; }
 #status:has(.csvchip) > span { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .csvchip { flex: 0 1 auto; min-width: 0; }
@@ -733,7 +734,7 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
 @media (min-width: 901px) { html { zoom: 0.8; } .side { height: auto !important; max-height: none !important; overflow: visible !important; top: 12px; } }
 </style>
 
-<header class="site-head"><div class="vbrand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#1b1b24"/><path d="M8 20C12 13.5 28 13.5 32 20C28 26.5 12 26.5 8 20Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="20" r="3.6" fill="none" stroke="#fff" stroke-width="2"/></svg><div><b>view</b><small>Digital Marketing Analytic</small></div></div></header>
+<header class="site-head"><div class="vbrand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#1b1b24"/><path d="M8 20C12 13.5 28 13.5 32 20C28 26.5 12 26.5 8 20Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="20" r="3.6" fill="none" stroke="#fff" stroke-width="2"/></svg><div><b>view</b><small>Digital Marketing Analytic &amp; Insight</small></div></div></header>
 <div class="app">
   <aside class="side">
     
@@ -743,7 +744,7 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
     <div class="side-card side-card-main">
     <div class="side-up" id="metaUp" hidden style="border-bottom:1px solid var(--line); padding:16px 0; margin-bottom:12px;">
       <div class="drop" style="padding:16px 12px; font-size:12px; margin-bottom:10px;">
-        <b style="font-size:13px">Upload Data</b><small style="font-size:10.5px; margin:2px 0 0">Bisa pilih banyak file sekaligus (CSV, XLSX, gambar, PDF)</small>
+        <b style="font-size:13px">Upload Data / Screenshot</b><small style="font-size:10.5px; margin:2px 0 0">Bisa pilih banyak file sekaligus (CSV, XLSX, gambar, PDF)</small>
         <div style="margin-top:8px"><label class="btn primary" for="mFile" style="cursor:pointer; width:100%; justify-content:center; font-size:12px; padding:6px">Pilih File</label><input id="mFile" type="file" accept=".csv,text/csv" multiple hidden></div>
         <button class="btn" id="mReset" type="button" hidden style="width:100%; justify-content:center; font-size:11px; padding:4px; margin-top:8px; border:1px dashed var(--line)">Kembali ke data contoh</button>
       </div>
@@ -751,20 +752,10 @@ body.mode-meta { background: var(--mesh-meta); background-attachment: fixed; }
     </div>
     <div class="side-up" id="sosUp" style="border-bottom:1px solid var(--line); padding:16px 0; margin-bottom:12px;">
       <div class="drop" id="drop" style="padding:16px 12px; font-size:12px; margin-bottom:10px;">
-        <b style="font-size:13px">Upload Data</b><small style="font-size:10.5px; margin:2px 0 0">Bisa pilih banyak file sekaligus (CSV, XLSX, gambar, PDF)</small>
+        <b style="font-size:13px">Upload Data / Screenshot</b><small style="font-size:10.5px; margin:2px 0 0">Bisa pilih banyak file sekaligus (CSV, XLSX, gambar, PDF)</small>
         <div class="pick" style="margin-top:8px"><label class="btn primary" for="fileIn" style="cursor:pointer; width:100%; justify-content:center; font-size:12px; padding:6px">Pilih File</label><input id="fileIn" type="file" accept=".csv,.tsv,.txt,.xlsx,.pdf,image/*" multiple hidden></div>
       </div>
       
-      <button class="btn" id="gemToggle" type="button" hidden aria-expanded="false" aria-controls="gemBox" style="width:100%; justify-content:space-between; font-size:11.5px; padding:6px 10px; margin-bottom:8px"><span>API Key Gemini <small style="color:var(--muted)">(opsional)</small></span><span id="gemCaret" aria-hidden="true">▾</span></button>
-      <div class="gem" id="gemBox" hidden style="padding:10px;">
-        <h4 style="font-size:12px; color:var(--accent); margin:0 0 8px 0;">API Key Gemini</h4>
-        <div class="field"><input type="password" id="gKey" autocomplete="new-password" name="gemini-api-key" spellcheck="false" placeholder="Masukkan API Key (AIza...)" style="font-size:12px; padding:6px"></div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
-          <label class="rem" style="font-size:11px"><input type="checkbox" id="gRem"> Ingat key</label>
-          <button class="btn" id="gClear" type="button" style="font-size:11px; padding:3px 8px">Hapus key</button>
-        </div>
-        <p style="font-size:10px; color:var(--muted); margin:10px 0 0 0; line-height:1.4;">Disarankan menggunakan API Key berbayar (Minimal Gemini Plus/Pro) agar proses instan dan tidak ditolak/error karena tingginya antrean server Free Tier.</p>
-      </div>
       <div class="status" id="status" hidden style="font-size:11px; padding:8px; margin-top:8px"></div>
     </div>
 
@@ -1932,7 +1923,7 @@ async function pdfToBlobs(f, max) {
 }
 
 /* ---------- AI providers: Claude (inside claude.ai) or Gemini (own key, standalone file) ---------- */
-function provider() { if (window.claude) return S.sample ? 'claude' : null; return 'gemini'; }
+function provider() { if (window.claude) return S.sample ? 'claude' : null; return null; }
 function gemKey() { var el = $('#gKey'); return el ? el.value.trim() : ''; }
 function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { } }
@@ -2030,9 +2021,8 @@ var AI_PROMPT = 'Kamu membaca laporan insight media sosial (Instagram/TikTok) da
 async function aiExtract(media, names, prefix) {
   prefix = prefix || ''; var prov = provider();
   if (prov === 'claude' && S.sample && S.sample.limits) { try { var lm = await S.sample.limits(); S.imgLimits = lm && lm.images ? lm.images : null; } catch (e) { S.imgLimits = null; } }
-  if (prov === 'claude' && !S.imgLimits) { setStatus(prefix + 'Tampilan ini belum bisa membaca gambar atau PDF. Untuk membaca screenshot, buka file mandiri socmed-insight-standalone.html di browser lalu isi API key Gemini. CSV dan Excel tetap bisa diunggah di sini.', 'err'); return; }
+  if (prov === 'claude' && !S.imgLimits) { setStatus(prefix + 'Tampilan ini belum bisa membaca gambar atau PDF. Unggah CSV atau Excel.', 'err'); return; }
   if (!prov) { setStatus(prefix + 'Pembacaan gambar dan PDF belum tersedia di sini. Unggah CSV atau Excel.', 'err'); return; }
-  if (prov === 'gemini' && !gemKey()) { setStatus(prefix + 'Untuk membaca gambar dan PDF, isi API key Gemini di bawah. CSV dan Excel tidak butuh key.', 'err'); var gb = $('#gemBox'); if (gb) { gb.hidden = false; syncGem(); $('#gKey').focus(); } return; }
   if (prov === 'gemini' && media.length > 12) media = media.slice(0, 12);
   var ctl = new AbortController(); S.ctl = ctl;
   setStatus('<span class="spin"></span>' + (prov === 'gemini' ? 'Gemini' : 'Claude') + ' membaca ' + media.length + ' file… ini bisa 15–60 detik.', '', true);
@@ -2071,7 +2061,7 @@ async function handleFiles(files) {
   var msg = (done.length ? 'Dimuat: ' + esc(done.join('; ')) + '. ' + (any ? 'Pilih periode lewat kalender di atas. ' : '') : '') + (errs.length ? 'Masalah: ' + esc(errs.join('; ')) + '. ' : '');
   if (any && !errs.length && !media.length) {
     var names = (S.srcNames || []).slice(), nm = names.length === 1 ? names[0] : names.length + ' file';
-    msg = '<span class="csvchip" title="' + esc(names.join(', ')) + '"><span aria-hidden="true">📊</span> ' + S.rows.length + ' konten</span> <a href="#" class="csvrepl" role="button">Ganti</a>';
+    msg = '<span class="csvchip" title="' + esc(names.join(', ')) + '"><span aria-hidden="true">📊</span> ' + S.rows.length + ' konten</span>';
     var up = $('#sosUp'); if (up) up.classList.add('has-data');
   }
   if (msg) setStatus(msg, errs.length && !done.length && !media.length ? 'err' : 'ok');
@@ -2084,8 +2074,7 @@ function describe(name, d, warn) {
 
 /* ---------- AI insights ---------- */
 async function runAI() {
-  var prov = provider(); if (!prov) return;
-  if (prov === 'gemini' && !gemKey()) { var gb = $('#gemBox'); if (gb) { gb.hidden = false; syncGem(); $('#gKey').focus(); } $('#aiStatus').innerHTML = '<div class="status err"><span>Isi API key Gemini di panel Upload data dulu.</span></div>'; return; }
+  var prov = provider(); if (!prov) { $('#aiStatus').innerHTML = '<div class="status err"><span>AI insight hanya tersedia di tampilan claude.ai.</span></div>'; return; }
   var b = stats(cur()), pa = prev(), a = pa ? stats(pa) : null; if (!b) return;
   var sm = function (s) { return s && { periode: s.p.label, tayangan_total: s.totalViews, interaksi_total: s.totalInter, tayangan_organik: s.oViews, interaksi_organik: s.oInter, er_total_persen: s.er, er_organik_persen: s.erOrg, akun: s.a, pengikut_baru_dari_promo: s.pNew, pengikut_bersih_tanpa_promo: s.netOrg, konten_organik_teratas: s.top.slice(0, 8).map(function (c) { return { judul: c.title, tayangan: c.views }; }), promo: s.promo.map(function (c) { return { judul: c.title, kategori: c.category, tayangan: c.views, likes: c.likes, komentar: c.comments, repost: c.reposts, share: c.shares, pengikut_baru: c.newFollowers }; }) }; };
   var prompt = 'Kamu analis media sosial untuk brand fashion modest grosir (YMD). Berdasarkan data JSON berikut, tulis findings dan rekomendasi dalam bahasa Indonesia yang ringkas dan konkret. Pakai HANYA angka dari data; jangan mengarang angka. Catatan: ER organik = interaksi organik ÷ tayangan organik (tanpa giveaway/kuis).\n' +
@@ -2125,21 +2114,7 @@ if($('#themeBtn')) $('#themeBtn').addEventListener('click', function () {
   r.setAttribute('data-theme', dark ? 'light' : 'dark');
 });
 function syncGem() { var b = $('#gemBox'), t = $('#gemToggle'), c = $('#gemCaret'); if (t && b) { t.setAttribute('aria-expanded', b.hidden ? 'false' : 'true'); if (c) c.textContent = b.hidden ? '▾' : '▴'; } }
-(function () { var t = $('#gemToggle'); if (t) t.addEventListener('click', function () { var b = $('#gemBox'); if (b) { b.hidden = !b.hidden; syncGem(); } }); })();
 var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(drawTrends, 150); });
-if (!window.claude) {
-  var gemBox = $('#gemBox'); var gemT = $('#gemToggle'); if (gemT) gemT.hidden = false;
-  var k0 = lsGet('socmed_gemini_key'); 
-  if (k0 && $('#gKey')) { $('#gKey').value = k0; if ($('#gRem')) $('#gRem').checked = true; } 
-  var saveG = function () { lsSet('socmed_gemini_key', ($('#gRem') && $('#gRem').checked && $('#gKey')) ? $('#gKey').value.trim() : ''); };
-  if ($('#gKey')) $('#gKey').addEventListener('input', saveG); 
-  if ($('#gRem')) $('#gRem').addEventListener('change', saveG);
-  var gClr = $('#gClear'); if (gClr) gClr.addEventListener('click', function () {
-    var k = $('#gKey'); if (k) k.value = ''; var rm = $('#gRem'); if (rm) rm.checked = false;
-    lsSet('socmed_gemini_key', ''); lsSet('socmed_gemini_model', '');
-    var st = $('#status'); if (st) { st.hidden = false; st.className = 'status ok'; st.textContent = 'API key dihapus dari kolom dan dari penyimpanan browser ini.'; }
-  });
-}
 var h = (location.hash || '').match(/^#p([1-5])$/); if (h) S.page = +h[1];
 defaultSel();
 renderAll();
@@ -2733,8 +2708,8 @@ function mResetData() { mSetData(mParse(M_SAMPLE), ['Data contoh']); MNOTE = 'Ke
 
 function mSyncFilters() {
   if (!MD) return;
-  /* tanpa batas min/max: semua tanggal bisa dipilih (tanggal di luar data akan kosong, bukan abu-abu) */
-  var set = function (id, v) { var el = $('#' + id); if (el) { el.value = v || ''; el.removeAttribute('min'); el.removeAttribute('max'); } };
+  /* kalender dibatasi rentang tanggal di CSV, sama seperti Sosmed: tanggal di luar data tidak bisa diklik */
+  var set = function (id, v) { var el = $('#' + id); if (el) { el.value = v || ''; if (MD.minS && MD.maxE) { el.min = MD.minS; el.max = MD.maxE; } else { el.removeAttribute('min'); el.removeAttribute('max'); } } };
   set('Bs', MR.b && MR.b.s); set('Be', MR.b && MR.b.e); set('As', MR.a && MR.a.s); set('Ae', MR.a && MR.a.e);
   $('#avail').innerHTML = MD.windows.length ? '<span>Periode di data:</span>' + MD.windows.map(function (w) { return '<button type="button" class="cb" data-s="' + w.s + '" data-e="' + w.e + '" title="Pakai sebagai periode aktif">' + esc(mRangeLabel(w)) + '</button>'; }).join('') : '';
 }
@@ -2916,7 +2891,7 @@ if ((location.hash || '').indexOf('#m-') === 0) { MPAGE = location.hash.slice(3)
     document.body.appendChild(ov);
     ov.querySelector('.zx').focus();
   }
-  document.addEventListener('click', function (e) { var r = e.target.closest && e.target.closest('.csvrepl'); if (r) { e.preventDefault(); var f = document.getElementById('fileIn'); if (f) f.click(); return; } var z = e.target.closest && e.target.closest('.qzoom'); if (z) openZoom(z); });
+  document.addEventListener('click', function (e) { var d = e.target.closest && e.target.closest('.side-up .drop'); if (d && !e.target.closest('label, input, button, a')) { var inp = document.getElementById(META ? 'mFile' : 'fileIn'); if (inp) inp.click(); return; } var z = e.target.closest && e.target.closest('.qzoom'); if (z) openZoom(z); });
   document.addEventListener('keydown', function (e) { var z = e.target.closest && e.target.closest('.qzoom'); if (z && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openZoom(z); } });
 })();
 </script>
